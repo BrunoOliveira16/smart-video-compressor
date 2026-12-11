@@ -222,6 +222,18 @@ class MultiWorkerDashboard:
             )
             self.live.update(self._render())
 
+    def _replace_worker_task(self, wid: int, stage_label: str, total: float) -> None:
+        """Recria a task do worker para limpar `stop_time` e reiniciar o cronômetro do zero."""
+        prog = self.worker_progress[wid]
+        old_tid = self.worker_task_ids[wid]
+        prog.remove_task(old_tid)
+        self.worker_task_ids[wid] = prog.add_task(
+            stage_label,
+            total=max(total, 0.1),
+            completed=0.0,
+            start=True,
+        )
+
     def start_file(
         self,
         wid: int,
@@ -250,15 +262,7 @@ class MultiWorkerDashboard:
                 metrics=LiveMetrics(),
                 warning=plan.warning,
             )
-            prog = self.worker_progress[wid]
-            tid = self.worker_task_ids[wid]
-            prog.reset(
-                tid,
-                total=max(info.duration_seconds, 0.1),
-                completed=0.0,
-                start=True,
-                description=stage_label,
-            )
+            self._replace_worker_task(wid, stage_label, info.duration_seconds)
             self.live.update(self._render())
 
     def switch_stage(self, wid: int, stage_label: str, duration_seconds: float, show_size: bool) -> None:
@@ -267,15 +271,7 @@ class MultiWorkerDashboard:
             v.stage_label = stage_label
             v.show_size = show_size
             v.metrics = LiveMetrics()
-            prog = self.worker_progress[wid]
-            tid = self.worker_task_ids[wid]
-            prog.reset(
-                tid,
-                total=max(duration_seconds, 0.1),
-                completed=0.0,
-                start=True,
-                description=stage_label,
-            )
+            self._replace_worker_task(wid, stage_label, duration_seconds)
             self.live.update(self._render())
 
     def update_metrics(self, wid: int, metrics: LiveMetrics) -> None:
