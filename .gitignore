@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Arquivos de vídeo de entrada e saída (mantém apenas as pastas via .gitkeep)
+input/*
+!input/.gitkeep
+output/*
+!output/.gitkeep
+
+# Arquivos temporários de conversão / logs FFmpeg
+*.tmp.mkv
+x265_2pass.log*
+x264_2pass*.log*
+
+# Sistema operacional / IDEs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
