@@ -125,6 +125,11 @@ def build_parser(base_dir: Path) -> argparse.ArgumentParser:
         help="Sobrescreve arquivos já convertidos na pasta output/",
     )
     parser.add_argument(
+        "--delete-input",
+        action="store_true",
+        help="Exclui o arquivo original da pasta input/ após a conversão ser concluída com sucesso",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Apenas mostra o cálculo de bitrate e os comandos FFmpeg sem converter",
@@ -163,6 +168,7 @@ def parse_config(argv: Sequence[str] | None = None, base_dir: Path | None = None
         keep_subtitles=not args.no_subtitles,
         keep_attachments=not args.no_attachments,
         overwrite=args.overwrite,
+        delete_input=args.delete_input,
         dry_run=args.dry_run,
         low_priority=not args.normal_priority,
         plain=args.plain,

@@ -67,6 +67,8 @@ class PlainObserver:
         print(f"Motor  : {accel} | Encoder: {env.video_encoder} ({env.preset}) | Workers: {env.workers}")
         print(f"Alvo   : {target_txt}")
         print(f"Fila   : {queue_txt} em '{config.input_dir}'")
+        if config.delete_input and not config.dry_run:
+            print("Origem : Excluir após conversão concluída (--delete-input)")
 
     def on_dry_run_file(
         self,
@@ -186,10 +188,15 @@ class PlainObserver:
                 return
             final_size = result.final_bytes or 0
             red_label = format_reduction(result.orig_bytes, final_size)
+            delete_suffix = ""
+            if result.input_deleted:
+                delete_suffix = " [origem removida]"
+            elif result.detail:
+                delete_suffix = f" [{result.detail}]"
             print(
                 f"Concluído [{result.index}/{total_files}] {result.filename} "
                 f"em {format_duration(result.elapsed_seconds)}: "
-                f"{format_size(result.orig_bytes)} -> {format_size(final_size)} ({red_label})"
+                f"{format_size(result.orig_bytes)} -> {format_size(final_size)} ({red_label}){delete_suffix}"
             )
 
     def on_cancelled(self) -> None:

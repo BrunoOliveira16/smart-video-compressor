@@ -35,6 +35,7 @@ class ConversionConfig:
     keep_subtitles: bool = True
     keep_attachments: bool = True
     overwrite: bool = False
+    delete_input: bool = False
     dry_run: bool = False
     low_priority: bool = True
     plain: bool = False
@@ -106,6 +107,7 @@ class ConversionResult:
     final_bytes: int | None = None
     elapsed_seconds: float = 0.0
     output_path: Path | None = None
+    input_deleted: bool = False
     detail: str = ""
 
 

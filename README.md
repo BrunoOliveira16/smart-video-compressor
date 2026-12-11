@@ -224,7 +224,7 @@ python -m video_compressor
 ```bash
 python converter.py --watch
 ```
-*(Pressione `Ctrl+C` quando quiser encerrar.)*
+*(Pressione `Ctrl+C` quando quiser encerrar. Combine com `--delete-input` para excluir automaticamente cada vídeo original de `input/` assim que sua conversão terminar com sucesso.)*
 
 ---
 
@@ -288,6 +288,7 @@ Por padrão (`--mb-per-min 6.3`), o script calcula o tamanho ideal de **cada ví
 | `--no-subtitles` | desativado | Não copia faixas de legenda para o arquivo final |
 | `--no-attachments` | desativado | Não copia anexos/fontes embutidas no MKV |
 | `--overwrite` | desativado | Sobrescreve arquivos que já existem em `output/` |
+| `--delete-input` | desativado | Exclui o arquivo original de `input/` após a conversão ser concluída e validada com sucesso *(nunca remove em caso de erro, cancelamento, skip ou `--dry-run`)* |
 | `--dry-run` | desativado | Apenas exibe o cálculo de bitrate e os comandos FFmpeg sem converter |
 | `--normal-priority` | desativado | Usa prioridade normal no Windows em vez de prioridade reduzida |
 | `--plain` | desativado | Desativa a interface visual `rich` e usa saída simples de texto |

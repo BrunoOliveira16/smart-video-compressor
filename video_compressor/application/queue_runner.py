@@ -141,6 +141,9 @@ class DynamicQueueRunner:
                 if stale not in current_paths:
                     pending_copy.pop(stale, None)
 
+            if self.config.delete_input:
+                known_files.difference_update(p for p in known_files if not p.exists())
+
             self.observer.on_pending_copy_count(len(pending_copy))
 
         try:

@@ -188,14 +188,19 @@ class VideoProcessor:
             if temp_output_path.exists():
                 temp_output_path.replace(output_path)
 
+            final_bytes = output_path.stat().st_size
+            input_deleted, delete_detail = self._delete_input_if_requested(video_path, output_path, final_bytes)
+
             result = ConversionResult(
                 index=file_index,
                 filename=video_path.name,
                 status=ConversionStatus.CONVERTED,
                 orig_bytes=orig_size,
-                final_bytes=output_path.stat().st_size,
+                final_bytes=final_bytes,
                 elapsed_seconds=time.monotonic() - started,
                 output_path=output_path,
+                input_deleted=input_deleted,
+                detail=delete_detail,
             )
             self.observer.on_file_finished(worker_id, get_total_files(), result)
             return result
@@ -216,3 +221,22 @@ class VideoProcessor:
             )
             self.observer.on_file_finished(worker_id, get_total_files(), result)
             return result
+
+    def _delete_input_if_requested(
+        self,
+        video_path: Path,
+        output_path: Path,
+        final_bytes: int,
+    ) -> tuple[bool, str]:
+        """Remove o arquivo de origem somente se a saída foi validada e for distinta da origem."""
+        if not self.config.delete_input:
+            return False, ""
+        if final_bytes <= 0 or not output_path.exists():
+            return False, "origem mantida: arquivo de saída inválido"
+        if video_path.resolve() == output_path.resolve():
+            return False, "origem mantida: entrada e saída apontam para o mesmo arquivo"
+        try:
+            video_path.unlink()
+            return True, ""
+        except OSError as exc:
+            return False, f"falha ao remover origem: {exc}"

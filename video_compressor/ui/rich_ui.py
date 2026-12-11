@@ -340,6 +340,8 @@ class RichObserver:
             if config.dry_run
             else ("NVENC Multipass Fullres (silencioso)" if env.device == "gpu" else "CPU 2-Pass")
         )
+        if config.delete_input and not config.dry_run:
+            mode_label = f"{mode_label} | [bold yellow]Excluir origem[/]"
         threads_txt = f"{env.cpu_threads}/worker" if env.cpu_threads else "auto"
         target_header_txt = (
             f"Fixo (~{config.target_mb:g} MB)"
@@ -530,10 +532,16 @@ class RichObserver:
         else:
             final_size = result.final_bytes or 0
             red_label = format_reduction(result.orig_bytes, final_size)
+            delete_suffix = ""
+            if result.input_deleted:
+                delete_suffix = " [dim](origem removida)[/]"
+            elif result.detail:
+                delete_suffix = f" [yellow]({result.detail})[/]"
             msg = (
                 f"[bold green]OK[/] [{result.index}/{total_files}] {result.filename}  "
                 f"[dim]{format_size(result.orig_bytes)}[/] -> [bold green]{format_size(final_size)}[/] "
                 f"([bold cyan]{red_label}[/]) em [magenta]{format_duration(result.elapsed_seconds)}[/]"
+                f"{delete_suffix}"
             )
         if self._dashboard:
             self._dashboard.finish_file(worker_id, msg)

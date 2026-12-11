@@ -73,15 +73,28 @@ class TestFFmpegCommandBuilders(unittest.TestCase):
         self.assertEqual(default_cfg.device, "gpu")
         self.assertTrue(default_cfg.keep_subtitles)
         self.assertTrue(default_cfg.low_priority)
+        self.assertFalse(default_cfg.delete_input)
 
         custom_cfg = parse_config(
-            ["--target-mb", "200", "--workers", "3", "--codec", "h265", "--watch", "--plain", "--no-subtitles"],
+            [
+                "--target-mb",
+                "200",
+                "--workers",
+                "3",
+                "--codec",
+                "h265",
+                "--watch",
+                "--delete-input",
+                "--plain",
+                "--no-subtitles",
+            ],
             base_dir=Path("C:/proj"),
         )
         self.assertEqual(custom_cfg.target_mb, 200.0)
         self.assertEqual(custom_cfg.workers, 3)
         self.assertEqual(custom_cfg.codec, "h265")
         self.assertTrue(custom_cfg.watch)
+        self.assertTrue(custom_cfg.delete_input)
         self.assertTrue(custom_cfg.plain)
         self.assertFalse(custom_cfg.keep_subtitles)
 
